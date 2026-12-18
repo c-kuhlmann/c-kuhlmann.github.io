@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Übungsseite</title>
+<style>
+:root{
+  --bg:#f7f6f2;--card:#fff;--soft:#fafaf7;--ink:#141418;--mut:#5e5d66;--line:#e6e3dc;--line2:#d3cfc5;
+  --acc:#c0145c;--acc2:#9c0f4a;--accSoft:#fde8f0;--ok:#11805a;--okSoft:#e2f4ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#a86f00;--goldSoft:#fff5d6;--r:14px;
+  --c:#00a3c4;--m:#e0247a;--y:#f5c400;--k:#141418;
+  --serif:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+h1,h2,h3{font-weight:800;letter-spacing:-.025em}
+.hero{position:relative}
+.heroGrid{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
+.logoTafel{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:5px}
+.logoTafel i{border-radius:6px}
+.logoTafel i:nth-child(1){background:var(--c)}.logoTafel i:nth-child(2){background:var(--m)}
+.logoTafel i:nth-child(4){background:var(--y)}.logoTafel i:nth-child(5){background:var(--k)}
+.logoTafel i:nth-child(3),.logoTafel i:nth-child(6),.logoTafel i:nth-child(7),.logoTafel i:nth-child(8){background:var(--line2)}
+.logoTafel i:nth-child(9){background:var(--line2);opacity:.5}
+.cmyk{height:6px;background:linear-gradient(90deg,var(--c) 0 25%,var(--m) 0 50%,var(--y) 0 75%,var(--k) 0)}
+.ctx{font-size:16px;line-height:1.55;color:var(--mut);text-align:left;max-width:680px;margin:0 auto 14px}
+.vft{border-collapse:separate;border-spacing:4px;margin:0 auto 18px;font-size:17px}
+.vft caption{caption-side:top;font-size:13px;font-weight:700;color:var(--mut);padding-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
+.vft th,.vft td{min-width:74px;height:42px;padding:4px 10px;text-align:center;border-radius:8px}
+.vft th{font-weight:800;background:transparent}
+.vft td{background:var(--card);border:1px solid var(--line);font-variant-numeric:tabular-nums;font-weight:600}
+.vft td.in1{border-top:4px solid var(--c)}.vft td.in2{border-top:4px solid var(--m)}
+.vft td.in3{border-top:4px solid var(--y)}.vft td.in4{border-top:4px solid var(--k)}
+.vft td.sum{background:var(--soft);color:var(--mut)}
+.vft td.ask{background:var(--accSoft);color:var(--acc);font-weight:900;border:2px dashed var(--acc)}
+.cheat tr.head td{font-weight:800;background:var(--soft)}
+@media(max-width:720px){.logoTafel{display:none}.heroGrid{grid-template-columns:1fr}.vft th,.vft td{min-width:52px;padding:4px 6px;font-size:15px}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f7f6f2e8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="cmyk"></div><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero"><div class="heroGrid">
+    <div>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1 id="title"></h1>
+      <p id="intro"></p>
+    </div>
+    <div class="logoTafel" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div></section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+// Hilfen für die Inhalte:
+// D("0,25") erlaubt auch 25% bzw. 25 % als Antwort.  t: {r:[Zeilen], c:[Spalten], v:[[…],[…],[…]]} zeigt eine Vierfeldertafel;
+// "?" = gesuchtes Feld, null = leeres Feld. Tiefstellen: P_{B}(A). Querstrich: Ā, B̄ (B + U+0304).
+const D=(x,...extra)=>{const n=parseFloat(x.replace(",","."));const pc=String(+(n*100).toFixed(4)).replace(".",",");return [x,pc+"%",pc+" %",...extra]};
+// Wiederkehrende Szenarien aus Gestaltung & Medien
+const AUS="Werkschau der Gestaltungs-Abteilung: 200 Besucher:innen. K = kauft einen Kunstdruck, S = ist selbst Studierende:r.";
+const AUS_T={cap:"Werkschau · 200 Personen",r:["K","K̄"],c:["S","S̄"],v:[[30,20,50],[50,100,150],[80,120,200]]};
+const FOTO="Fotokurs mit 60 Teilnehmenden. K = fotografiert mit Kamera (K̄ = mit Handy), P = Motiv Porträt (P̄ = Landschaft).";
+const FOTO_T={cap:"Fotokurs · 60 Personen",r:["K","K̄"],c:["P","P̄"],v:[[18,12,30],[12,18,30],[30,30,60]]};
+const DRUCK="Eine Druckerei druckt 400 Plakate: 250 auf Maschine A, der Rest auf Maschine B. Insgesamt sind 30 Plakate fehlerhaft (F), davon 10 von Maschine A.";
+const SOCIAL="Eine Agentur wertet 500 Social-Media-Posts aus: 200 davon sind Videos (V), der Rest Bilder (V̄). 120 Posts erreichen eine hohe Reichweite (H), darunter 80 Videos.";
+const LOGO="Logo-Wettbewerb: G = Entwurf gewinnt einen Preis, F = Entwurf ist farbig (F̄ = schwarz-weiß).";
+const LOGO_T={cap:"Logo-Wettbewerb · Wahrscheinlichkeiten",r:["G","Ḡ"],c:["F","F̄"],v:[[0.12,null,0.3],[null,null,null],[0.4,null,1]]};
+
+const CONFIG = {
+  storageKey: "c-kuhlmann-vierfeldertafel",
+  subject: "Mathematik · Oberstufe · Schwerpunkt Gestaltung",
+  title: "Vierfeldertafel",
+  intro: "Ausstellung, Druckerei, Social Media, Logo-Wettbewerb: Hier übst du Vierfeldertafeln an Beispielen aus Gestaltung und Medien – vom Ausfüllen über bedingte Wahrscheinlichkeiten bis zur Unabhängigkeit. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "C. Kuhlmann",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Aufbau & Ablesen sicher üben",       xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Typische Klausuraufgaben",          xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Textaufgaben ohne fertige Tafel",   xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"ausfuellen", icon:"🧩", title:"Tafel vervollständigen", sub:"Absolute Häufigkeiten ergänzen",
+      basis:[
+        {type:"gap", ctx:AUS, t:{...AUS_T,v:[[30,20,50],["?",100,150],[80,120,200]]}, q:"Das fehlende Feld ist ___.", a:["50"], hint:"Schau in die Spalte S: Die beiden inneren Felder ergeben zusammen die Spaltensumme.", explain:"80 − 30 = 50 Studierende kaufen keinen Druck."},
+        {type:"gap", ctx:AUS, t:{...AUS_T,v:[[30,20,50],[50,100,150],[80,120,"?"]]}, q:"Die Gesamtzahl ist ___.", a:["200"], hint:"Addiere die beiden Zeilensummen (oder die Spaltensummen).", explain:"50 + 150 = 200 (Kontrolle: 80 + 120 = 200)."},
+        {type:"choice", q:"Was steht in einer Vierfeldertafel im Feld unten rechts?", options:["Die Gesamtzahl (bei Wahrscheinlichkeiten: 1)","Die Anzahl von A∩B","Die Anzahl von Ā∩B̄"], a:0, hint:"Unten rechts treffen sich Zeilen- und Spaltensumme.", explain:"Unten rechts steht die Summe über alles – die Gesamtzahl bzw. 1."},
+        {type:"truefalse", q:"In jeder Zeile ergeben die beiden inneren Felder zusammen die Zeilensumme.", a:true, hint:"Denk an die Werkschau: 30 + 20 = ?", explain:"Richtig – z. B. 30 + 20 = 50. Das gilt genauso für Spalten."},
+        {type:"gap", ctx:FOTO, t:{...FOTO_T,v:[[18,"?",30],[12,18,30],[30,30,60]]}, q:"Das fehlende Feld ist ___.", a:["12"], hint:"Zeile K: 18 + ? = 30.", explain:"30 − 18 = 12 Personen fotografieren Landschaft mit der Kamera."},
+        {type:"choice", q:"In einem Gestaltungskurs mit 25 Personen arbeiten 15 lieber digital (D). Wie viele arbeiten lieber analog (D̄)?", options:["10","15","40"], a:0, hint:"D und D̄ ergeben zusammen alle.", explain:"25 − 15 = 10."}
+      ],
+      standard:[
+        {type:"gap", ctx:DRUCK, t:{cap:"Druckerei · 400 Plakate",r:["F","F̄"],c:["A","B"],v:[[10,null,30],[null,"?",null],[250,null,400]]}, q:"Fehlerfreie Plakate von Maschine B: ___", a:["130"], hint:"Erst B = 400 − 250 und F∩B = 30 − 10 bestimmen.", explain:"B = 150, F∩B = 20, also F̄∩B = 150 − 20 = 130."},
+        {type:"gap", ctx:DRUCK, t:{cap:"Druckerei · 400 Plakate",r:["F","F̄"],c:["A","B"],v:[[10,null,30],["?",null,null],[250,null,400]]}, q:"Fehlerfreie Plakate von Maschine A: ___", a:["240"], hint:"Spalte A: 10 + ? = 250.", explain:"250 − 10 = 240."},
+        {type:"gap", ctx:SOCIAL, t:{cap:"Social Media · 500 Posts",r:["H","H̄"],c:["V","V̄"],v:[[80,"?",120],[null,null,null],[200,null,500]]}, q:"Bild-Posts mit hoher Reichweite: ___", a:["40"], hint:"Zeile H: 80 + ? = 120.", explain:"120 − 80 = 40 Bild-Posts haben eine hohe Reichweite."},
+        {type:"sort", ctx:SOCIAL, t:{cap:"Social Media · 500 Posts",r:["H","H̄"],c:["V","V̄"],v:[[80,null,120],[null,null,null],[200,null,500]]}, q:"Ergänze die Tafel im Kopf und sortiere die inneren Felder von klein nach groß.", items:["V̄∩H","V∩H","V∩H̄","V̄∩H̄"], hint:"V̄ = 300, H̄ = 380.", explain:"V̄∩H = 40 < V∩H = 80 < V∩H̄ = 120 < V̄∩H̄ = 260."},
+        {type:"truefalse", q:"Eine Vierfeldertafel ist durch die Gesamtzahl und drei weitere geeignete Werte vollständig bestimmt.", a:true, hint:"Wie viele Felder kann man frei wählen, bevor sich der Rest aus den Summen ergibt?", explain:"Richtig – mit Gesamtzahl und drei passenden Werten (z. B. A, B, A∩B) lässt sich alles berechnen."},
+        {type:"gap", ctx:"Eine Agentur hat 120 Logo-Entwürfe erstellt, 70 davon mit Serifenschrift (S). 45 Entwürfe wurden vom Kunden angenommen (A), darunter 20 mit Serifen.", t:{cap:"Agentur · 120 Entwürfe",r:["A","Ā"],c:["S","S̄"],v:[[20,null,45],[null,"?",null],[70,null,120]]}, q:"Abgelehnte Entwürfe ohne Serifen: ___", a:["25"], hint:"S̄ = 50, A∩S̄ = 45 − 20.", explain:"S̄ = 50, A∩S̄ = 25, also Ā∩S̄ = 50 − 25 = 25."}
+      ],
+      profi:[
+        {type:"gap", ctx:"Für den Studiengang Kommunikationsdesign gehen 300 Bewerbungen ein. 60 % reichen eine digitale Mappe ein (D), die übrigen eine analoge. 90 Bewerbungen werden angenommen (Z), davon 63 mit digitaler Mappe.", q:"Abgelehnte Bewerbungen mit analoger Mappe: ___", a:["93"], hint:"D̄ = 40 % von 300 = 120. Wie viele analoge Mappen wurden angenommen?", explain:"D̄ = 120, Z∩D̄ = 90 − 63 = 27, also Z̄∩D̄ = 120 − 27 = 93."},
+        {type:"gap", ctx:"In einem Illustrations-Workshop mit 80 Personen zeichnen 25 % auf dem Tablet (T). 15 Tablet-Nutzende haben Vorerfahrung (V). Insgesamt haben 40 % keine Vorerfahrung.", q:"Personen ohne Tablet, aber mit Vorerfahrung: ___", a:["33"], hint:"V = 60 % von 80 = 48.", explain:"V = 48, T∩V = 15, also T̄∩V = 48 − 15 = 33."},
+        {type:"choice", ctx:"Designmesse mit 1000 Besucher:innen: 35 % sind Fachpublikum (F). 280 Personen kaufen etwas (K), drei Fünftel der Käufer:innen sind Fachpublikum.", q:"Wie viele Personen aus dem Fachpublikum kaufen nichts?", options:["182","168","70"], a:0, hint:"F = 350, F∩K = 3/5 · 280.", explain:"F∩K = 168, also F∩K̄ = 350 − 168 = 182."},
+        {type:"gap", q:"Eine Tafel hat die Gesamtzahl 240 mit A∩B = 36, Ā∩B = 84 und A∩B̄ = 24. Dann ist Ā∩B̄ = ___.", a:["96"], hint:"Die vier inneren Felder ergeben zusammen die Gesamtzahl.", explain:"240 − 36 − 84 − 24 = 96."},
+        {type:"truefalse", q:"Wenn A∩B und A∩B̄ gleich viele Elemente haben, dann haben auch B und B̄ gleich viele.", a:false, hint:"Probiere ein Beispiel: A∩B = A∩B̄ = 10, aber Ā∩B = 5, Ā∩B̄ = 50.", explain:"Falsch – die Zeile Ā kann beliebig ungleich verteilt sein, z. B. B = 15, B̄ = 60."},
+        {type:"sort", ctx:"600 Flyer werden gedruckt: 360 auf mattem Papier (M), der Rest auf glänzendem. 9 % aller Flyer haben einen Farbfehler (F), bei glänzendem Papier sind es 30 Stück.", q:"Sortiere die inneren Felder von klein nach groß.", items:["M∩F","M̄∩F","M̄∩F̄","M∩F̄"], hint:"F = 54, M̄ = 240.", explain:"M∩F = 24 < M̄∩F = 30 < M̄∩F̄ = 210 < M∩F̄ = 336."}
+      ]},
+    { id:"wahrscheinlichkeit", icon:"📊", title:"Wahrscheinlichkeiten ablesen", sub:"Relative Häufigkeiten · P(A∩B) · Gegenereignis",
+      basis:[
+        {type:"gap", ctx:AUS, t:AUS_T, q:"P(K∩S) = ___", a:D("0,15","3/20"), hint:"Anzahl im Feld K∩S geteilt durch die Gesamtzahl.", explain:"30 : 200 = 0,15."},
+        {type:"gap", ctx:AUS, t:AUS_T, q:"P(K) = ___", a:D("0,25","1/4"), hint:"Zeilensumme K durch Gesamtzahl.", explain:"50 : 200 = 0,25."},
+        {type:"choice", ctx:AUS, t:AUS_T, q:"Was bedeutet P(K∩S̄)?", options:["Eine zufällige Person kauft einen Druck und studiert nicht.","Eine zufällige Person studiert, kauft aber nichts.","Eine zufällige Person kauft einen Druck oder studiert nicht."], a:0, hint:"∩ heißt „und“, S̄ heißt „nicht S“.", explain:"K∩S̄: kauft UND ist keine Studierende:r – das sind 20 von 200 = 0,1."},
+        {type:"truefalse", q:"In einer Vierfeldertafel mit Wahrscheinlichkeiten steht unten rechts immer 1.", a:true, hint:"Alle Möglichkeiten zusammen …", explain:"Richtig – alle vier Felder zusammen ergeben 1 (= 100 %)."},
+        {type:"gap", q:"P(A) = 0,35. Dann ist P(Ā) = ___", a:D("0,65"), hint:"Gegenereignis: P(Ā) = 1 − P(A).", explain:"1 − 0,35 = 0,65."},
+        {type:"gap", t:{r:["A","Ā"],c:["B","B̄"],v:[[0.2,0.1,"?"],[0.4,0.3,0.7],[0.6,0.4,1]]}, q:"Das gesuchte Feld P(A) = ___", a:D("0,3"), hint:"Zeile A addieren.", explain:"0,2 + 0,1 = 0,3 (Kontrolle: 1 − 0,7)."}
+      ],
+      standard:[
+        {type:"gap", ctx:LOGO, t:{...LOGO_T,v:[[0.12,null,0.3],[null,"?",null],[0.4,null,1]]}, q:"P(Ḡ∩F̄) = ___", a:D("0,42"), hint:"Erst P(G∩F̄) = 0,3 − 0,12 und P(F̄) = 0,6.", explain:"P(G∩F̄) = 0,18, P(F̄) = 0,6, also 0,6 − 0,18 = 0,42."},
+        {type:"gap", ctx:LOGO, t:{...LOGO_T,v:[[0.12,null,0.3],["?",null,null],[0.4,null,1]]}, q:"P(Ḡ∩F) = ___", a:D("0,28"), hint:"Spalte F: 0,12 + ? = 0,4.", explain:"0,4 − 0,12 = 0,28."},
+        {type:"choice", q:"P(A) = 0,5, P(B) = 0,3 und P(A∩B) = 0,1. Wie groß ist P(A∪B) („A oder B“)?", options:["0,7","0,8","0,9"], a:0, hint:"Ergänze die Tafel und rechne 1 − P(Ā∩B̄).", explain:"P(A∪B) = 0,5 + 0,3 − 0,1 = 0,7 (= 1 − 0,3)."},
+        {type:"gap", ctx:FOTO, t:FOTO_T, q:"P(K∩P) = ___", a:D("0,3","3/10"), hint:"18 von 60.", explain:"18 : 60 = 0,3."},
+        {type:"truefalse", q:"P(A∩B) kann größer sein als P(A).", a:false, hint:"A∩B ist ein Teil von A.", explain:"Falsch – A∩B liegt ganz in A, also ist P(A∩B) ≤ P(A)."},
+        {type:"sort", ctx:LOGO, t:LOGO_T, q:"Ergänze im Kopf und sortiere die inneren Felder von klein nach groß.", items:["G∩F","G∩F̄","Ḡ∩F","Ḡ∩F̄"], hint:"Es kommen 0,12 · 0,18 · 0,28 · 0,42 vor.", explain:"0,12 < 0,18 < 0,28 < 0,42."}
+      ],
+      profi:[
+        {type:"gap", ctx:"In einer Klasse für Mediengestaltung gilt: P(A) = 0,45, P(B) = 0,6 und P(Ā∩B̄) = 0,15.", q:"P(A∩B) = ___", a:D("0,2"), hint:"P(A∪B) = 1 − 0,15. Und P(A∪B) = P(A) + P(B) − P(A∩B).", explain:"0,85 = 0,45 + 0,6 − P(A∩B), also P(A∩B) = 0,2."},
+        {type:"gap", q:"P(A∩B) = 0,18, P(A∩B̄) = 0,27, P(Ā∩B) = 0,22. Dann ist P(Ā∩B̄) = ___", a:D("0,33"), hint:"Die vier inneren Felder ergeben 1.", explain:"1 − 0,18 − 0,27 − 0,22 = 0,33."},
+        {type:"choice", q:"Gegeben sind P(A) = 0,4 und P(B) = 0,5. Welche zusätzliche Angabe reicht NICHT, um die Tafel zu vervollständigen?", options:["P(A) + P(B) = 0,9","P(A∩B) = 0,2","P(Ā∩B̄) = 0,3"], a:0, hint:"Welche Angabe liefert keinen neuen Wert für ein inneres Feld?", explain:"P(A) + P(B) = 0,9 wusste man schon – es fehlt weiterhin ein inneres Feld."},
+        {type:"gap", ctx:"Designmesse: 18 % aller Besucher:innen sind Fachpublikum und kaufen etwas. Insgesamt kaufen 40 %.", q:"Anteil, der kauft, aber kein Fachpublikum ist: ___ %", a:["22"], hint:"Spalte „kauft“: 18 % + ? = 40 %.", explain:"40 % − 18 % = 22 %."},
+        {type:"truefalse", q:"Ist P(A) = 0,7 und P(B) = 0,6, dann muss P(A∩B) mindestens 0,3 sein.", a:true, hint:"Wie groß kann P(A∪B) höchstens sein?", explain:"Richtig – P(A∩B) = 0,7 + 0,6 − P(A∪B) ≥ 1,3 − 1 = 0,3."},
+        {type:"sort", q:"P(A) = 0,5, P(B) = 0,4, P(A∩B) = 0,1. Sortiere die inneren Felder von klein nach groß.", items:["A∩B","Ā∩B̄","Ā∩B","A∩B̄"], hint:"Tafel ergänzen: A∩B̄ = 0,4 …", explain:"A∩B = 0,1 < Ā∩B̄ = 0,2 < Ā∩B = 0,3 < A∩B̄ = 0,4."}
+      ]},
+    { id:"bedingt", icon:"🔍", title:"Bedingte Wahrscheinlichkeit", sub:"P_{B}(A) · „unter der Bedingung“",
+      basis:[
+        {type:"gap", ctx:AUS, t:AUS_T, q:"P_{S}(K) = ___", a:D("0,375","3/8"), hint:"Nur die Spalte S betrachten: 30 von 80.", explain:"P_{S}(K) = 30 : 80 = 0,375."},
+        {type:"choice", ctx:AUS, q:"Was bedeutet P_{S}(K)?", options:["Wahrscheinlichkeit, dass eine Person kauft, wenn man weiß, dass sie studiert","Wahrscheinlichkeit, dass eine Person studiert und kauft","Wahrscheinlichkeit, dass eine Person studiert, wenn man weiß, dass sie kauft"], a:0, hint:"Die tiefgestellte Bedingung steht unten: S ist schon bekannt.", explain:"P_{S}(K): Unter den Studierenden – wie groß ist der Anteil der Käufer:innen?"},
+        {type:"gap", ctx:FOTO, t:FOTO_T, q:"P_{K}(P) = ___", a:D("0,6","3/5"), hint:"Nur die Zeile K: 18 von 30.", explain:"18 : 30 = 0,6."},
+        {type:"truefalse", q:"Bei P_{B}(A) teilt man durch die Anzahl (bzw. Wahrscheinlichkeit) von B.", a:true, hint:"B ist die Bedingung – die neue „Gesamtheit“.", explain:"Richtig: P_{B}(A) = P(A∩B) : P(B)."},
+        {type:"gap", ctx:AUS, t:AUS_T, q:"P_{K}(S) = ___", a:D("0,6","3/5"), hint:"Nur die Zeile K: 30 von 50.", explain:"30 : 50 = 0,6 – also anders als P_{S}(K) = 0,375!"},
+        {type:"choice", q:"P_{B}(A) = …", options:["P(A∩B) : P(B)","P(A∩B) : P(A)","P(A) · P(B)"], a:0, hint:"Geteilt wird durch die Bedingung.", explain:"P_{B}(A) = P(A∩B) : P(B)."}
+      ],
+      standard:[
+        {type:"gap", ctx:DRUCK, q:"P_{A}(F) = ___", a:D("0,04","1/25"), hint:"10 fehlerhafte von 250 Plakaten der Maschine A.", explain:"10 : 250 = 0,04."},
+        {type:"choice", ctx:DRUCK, q:"Ein Plakat ist fehlerhaft. Mit welcher Wahrscheinlichkeit stammt es von Maschine B?", options:["2/3","2/15","1/5"], a:0, hint:"Bedingung F: 30 fehlerhafte Plakate, davon 20 von B.", explain:"P_{F}(B) = 20 : 30 = 2/3. (2/15 wäre P_{B}(F).)"},
+        {type:"gap", ctx:LOGO, t:LOGO_T, q:"P_{F}(G) = ___", a:D("0,3","3/10"), hint:"P(G∩F) : P(F).", explain:"0,12 : 0,4 = 0,3."},
+        {type:"gap", ctx:LOGO, t:LOGO_T, q:"P_{G}(F) = ___", a:D("0,4","2/5"), hint:"P(G∩F) : P(G).", explain:"0,12 : 0,3 = 0,4."},
+        {type:"truefalse", q:"P_{B}(A) und P_{A}(B) sind immer gleich.", a:false, hint:"Vergleiche in der Werkschau P_{S}(K) und P_{K}(S).", explain:"Falsch – z. B. P_{S}(K) = 0,375, aber P_{K}(S) = 0,6."},
+        {type:"sort", ctx:SOCIAL, q:"Sortiere von klein nach groß.", items:["P_{V̄}(H)","P(H)","P_{V}(H)"], hint:"40 von 300 · 120 von 500 · 80 von 200.", explain:"P_{V̄}(H) ≈ 0,13 < P(H) = 0,24 < P_{V}(H) = 0,4."}
+      ],
+      profi:[
+        {type:"gap", ctx:"Online-Shop für Kunstdrucke: 30 % der Bestellungen sind Großformate (G). Bei Großformaten wird in 10 % der Fälle reklamiert (R), bei anderen Formaten in 4 %.", q:"Eine Bestellung wird reklamiert. P_{R}(G) ≈ ___ (auf zwei Nachkommastellen)", a:D("0,52","0,517","51,7%"), hint:"P(G∩R) = 0,3 · 0,1 und P(Ḡ∩R) = 0,7 · 0,04.", explain:"P(R) = 0,03 + 0,028 = 0,058, P_{R}(G) = 0,03 : 0,058 ≈ 0,52."},
+        {type:"gap", q:"P(A) = 0,4 und P_{A}(B) = 0,25. Dann ist P(A∩B) = ___", a:D("0,1"), hint:"Pfadregel: multiplizieren.", explain:"0,4 · 0,25 = 0,1."},
+        {type:"choice", q:"P(A) = 0,3, P(B) = 0,5 und P(A∩B) = 0,2. Wie groß ist P_{A}(B)?", options:["2/3","0,4","0,6"], a:0, hint:"Geteilt wird durch die Bedingung A.", explain:"0,2 : 0,3 = 2/3. (0,4 wäre P_{B}(A).)"},
+        {type:"truefalse", q:"Aus P_{B}(A) = 0,8 folgt P_{B}(Ā) = 0,2.", a:true, hint:"Innerhalb von B gibt es nur A oder Ā.", explain:"Richtig – unter derselben Bedingung gilt die Gegenwahrscheinlichkeit."},
+        {type:"gap", ctx:"Kommunikationsdesign: 300 Bewerbungen, 180 mit digitaler Mappe (D). 90 werden angenommen (Z), davon 63 mit digitaler Mappe.", q:"P_{D}(Z) = ___", a:D("0,35","7/20"), hint:"Nur die digitalen Mappen betrachten.", explain:"63 : 180 = 0,35."},
+        {type:"gap", ctx:"Kommunikationsdesign: 300 Bewerbungen, 180 mit digitaler Mappe (D). 90 werden angenommen (Z), davon 63 mit digitaler Mappe.", q:"P_{D̄}(Z) = ___", a:D("0,225","0,23","9/40","23%"), hint:"Analoge Mappen: 120, davon angenommen 90 − 63.", explain:"27 : 120 = 0,225 – digitale Mappen haben hier also bessere Chancen."}
+      ]},
+    { id:"unabhaengig", icon:"🌳", title:"Unabhängigkeit & Baumdiagramm", sub:"P(A∩B) = P(A) · P(B)?",
+      basis:[
+        {type:"choice", q:"A und B sind stochastisch unabhängig, wenn …", options:["P(A∩B) = P(A) · P(B)","P(A∩B) = P(A) + P(B)","P(A) = P(B)"], a:0, hint:"Bei Unabhängigkeit wird multipliziert.", explain:"Definition: P(A∩B) = P(A) · P(B)."},
+        {type:"truefalse", q:"Sind A und B unabhängig, dann gilt P_{B}(A) = P(A).", a:true, hint:"Unabhängig: Das Wissen über B ändert nichts an A.", explain:"Richtig – die Bedingung B verändert die Wahrscheinlichkeit von A nicht."},
+        {type:"gap", q:"A und B sind unabhängig mit P(A) = 0,5 und P(B) = 0,4. P(A∩B) = ___", a:D("0,2"), hint:"Multiplizieren.", explain:"0,5 · 0,4 = 0,2."},
+        {type:"truefalse", t:{r:["A","Ā"],c:["B","B̄"],v:[[0.2,0.1,0.3],[0.4,0.3,0.7],[0.6,0.4,1]]}, q:"A und B sind unabhängig.", a:false, hint:"Vergleiche P(A∩B) mit P(A) · P(B) = 0,3 · 0,6.", explain:"Falsch – 0,3 · 0,6 = 0,18, aber P(A∩B) = 0,2."},
+        {type:"choice", q:"Auf den Ästen der 2. Stufe eines Baumdiagramms stehen …", options:["bedingte Wahrscheinlichkeiten","immer P(A) und P(B)","Anzahlen aus der Gesamtzahl"], a:0, hint:"Der zweite Ast hängt davon ab, wo man im ersten war.", explain:"Zum Beispiel P_{A}(B) – die Wahrscheinlichkeit von B, wenn A schon eingetreten ist."},
+        {type:"gap", q:"Baumdiagramm: P(A) = 0,6 und P_{A}(B) = 0,5. Pfad „A und B“: P(A∩B) = ___", a:D("0,3"), hint:"Pfadregel: entlang des Pfades multiplizieren.", explain:"0,6 · 0,5 = 0,3."}
+      ],
+      standard:[
+        {type:"truefalse", ctx:FOTO, t:FOTO_T, q:"K und P sind unabhängig.", a:false, hint:"P(K) = 0,5, P(P) = 0,5, P(K∩P) = 0,3.", explain:"Falsch – 0,5 · 0,5 = 0,25 ≠ 0,3."},
+        {type:"choice", ctx:AUS, t:AUS_T, q:"Sind K und S unabhängig?", options:["Nein, denn 0,15 ≠ 0,25 · 0,4 = 0,1","Ja, denn 0,15 = 0,25 · 0,4","Nein, denn 0,15 ≠ 0,25 + 0,4"], a:0, hint:"P(K) = 0,25, P(S) = 0,4, P(K∩S) = 0,15.", explain:"0,25 · 0,4 = 0,1 ≠ 0,15 – also abhängig. Studierende kaufen hier häufiger."},
+        {type:"truefalse", ctx:LOGO, t:LOGO_T, q:"„Farbig“ und „gewinnt einen Preis“ sind unabhängig.", a:true, hint:"P(G) · P(F) = 0,3 · 0,4.", explain:"Richtig – 0,3 · 0,4 = 0,12 = P(G∩F)."},
+        {type:"gap", q:"A und B sind unabhängig mit P(A) = 0,3 und P(B) = 0,4. P(Ā∩B̄) = ___", a:D("0,42"), hint:"Auch Ā und B̄ sind unabhängig: 0,7 · 0,6.", explain:"0,7 · 0,6 = 0,42."},
+        {type:"gap", q:"Baumdiagramm: P(A) = 0,4, P_{A}(B) = 0,75 und P_{Ā}(B) = 0,5. P(B) = ___", a:D("0,6"), hint:"Summe der beiden Pfade, die bei B enden.", explain:"0,4 · 0,75 + 0,6 · 0,5 = 0,3 + 0,3 = 0,6."},
+        {type:"sort", q:"Bringe die Schritte der Unabhängigkeits-Prüfung in eine sinnvolle Reihenfolge.", items:["P(A) und P(B) aus den Summenfeldern ablesen","Produkt P(A) · P(B) berechnen","Mit P(A∩B) aus der Tafel vergleichen","Entscheiden: gleich → unabhängig"], hint:"Erst ablesen, dann rechnen, dann vergleichen.", explain:"Ablesen → multiplizieren → vergleichen → entscheiden."}
+      ],
+      profi:[
+        {type:"gap", ctx:SOCIAL, q:"Wie groß müsste P(V∩H) sein, wenn V und H unabhängig wären? ___", a:D("0,096"), hint:"P(V) = 0,4, P(H) = 0,24.", explain:"0,4 · 0,24 = 0,096 – tatsächlich ist P(V∩H) = 0,16."},
+        {type:"gap", ctx:SOCIAL, q:"Wie viele Video-Posts hätten bei Unabhängigkeit eine hohe Reichweite? ___", a:["48"], hint:"0,096 · 500.", explain:"0,096 · 500 = 48 – tatsächlich sind es 80. Videos laufen also besser."},
+        {type:"choice", ctx:DRUCK, q:"Sind „fehlerhaft“ und „Maschine“ unabhängig?", options:["Nein: P_{A}(F) = 0,04, aber P_{B}(F) ≈ 0,13","Ja, weil beide Maschinen Fehler machen","Ja, weil P(F) = 0,075 klein ist"], a:0, hint:"Vergleiche die Fehlerquoten der beiden Maschinen.", explain:"Die Fehlerquote hängt von der Maschine ab (0,04 vs. 20/150 ≈ 0,13) – also abhängig."},
+        {type:"gap", q:"A und B sind unabhängig, P(A) = 0,25 und P(A∩B̄) = 0,15. P(B) = ___", a:D("0,4"), hint:"P(A∩B̄) = P(A) · P(B̄).", explain:"P(B̄) = 0,15 : 0,25 = 0,6, also P(B) = 0,4."},
+        {type:"truefalse", q:"Sind A und B unabhängig, dann sind auch Ā und B̄ unabhängig.", a:true, hint:"Denk an den Logo-Wettbewerb: 0,7 · 0,6 = ?", explain:"Richtig – Unabhängigkeit überträgt sich auf die Gegenereignisse."},
+        {type:"gap", ctx:"Ein Prüf-Plugin sucht Fehler in Druckdateien. 5 % der Dateien sind fehlerhaft (F). Bei fehlerhaften Dateien schlägt es in 90 % der Fälle an (W), bei fehlerfreien in 10 %.", q:"Das Plugin schlägt an. P_{W}(F) ≈ ___ (auf zwei Nachkommastellen)", a:D("0,32","0,321","32,1%"), hint:"P(W) = 0,05 · 0,9 + 0,95 · 0,1.", explain:"P(W) = 0,045 + 0,095 = 0,14; P_{W}(F) = 0,045 : 0,14 ≈ 0,32. Überraschend klein!"}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Aufbau der Vierfeldertafel", head:true, rows:[["","B","B̄","Σ"],["A","P(A∩B)","P(A∩B̄)","P(A)"],["Ā","P(Ā∩B)","P(Ā∩B̄)","P(Ā)"],["Σ","P(B)","P(B̄)","1"]]},
+    {title:"Rechenregeln", rows:[["Zeilen & Spalten","Die inneren Felder ergeben die Summe am Rand."],["Gegenereignis","P(Ā) = 1 − P(A)"],["Absolut → relativ","Anzahl : Gesamtzahl"],["„A oder B“","P(A∪B) = P(A) + P(B) − P(A∩B) = 1 − P(Ā∩B̄)"]]},
+    {title:"Bedingte Wahrscheinlichkeit", rows:[["P_{B}(A)","P(A∩B) : P(B) – „A unter der Bedingung B“"],["Pfadregel","P(A∩B) = P(A) · P_{A}(B)"],["Summenregel","P(B) = P(A∩B) + P(Ā∩B)"],["Gegenwahrscheinlichkeit","P_{B}(Ā) = 1 − P_{B}(A)"],["Achtung","P_{B}(A) ≠ P_{A}(B) (im Allgemeinen)"]]},
+    {title:"Stochastische Unabhängigkeit", rows:[["Definition","P(A∩B) = P(A) · P(B)"],["Gleichwertig","P_{B}(A) = P(A)"],["Prüfen","Summenfelder multiplizieren und mit dem inneren Feld vergleichen"],["Gegenereignisse","A, B unabhängig ⇒ auch Ā, B̄ unabhängig"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Prüf noch einmal, durch welche Summe du teilst.","Kein Problem – Fehler gehören zum Entwurfsprozess.","Nicht ganz. Skizzier dir die Tafel!","Noch nicht – lies die Aufgabe nochmal genau."],
+  rightMsgs: ["Richtig! 🎉","Stark! 💪","Genau so! ✅","Sauber gelöst! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Skizze","Entwurf","Layout","Reinzeichnung","Druckfreigabe","Meisterstück","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+// Formatierung: P_{B}(A) → P mit tiefgestelltem B
+const fmt=s=>esc(s).replace(/_\{([^}]*)\}/g,'<sub>$1</sub>');
+const fnum=v=>typeof v==="number"?String(v).replace(".",","):String(v);
+function tafel(t){if(!t)return"";const cls=[["in1","in2","sum"],["in3","in4","sum"],["sum","sum","sum"]];
+  const rows=[...t.r,"Σ"],cols=[...t.c,"Σ"];
+  return `<table class="vft">${t.cap?`<caption>${fmt(t.cap)}</caption>`:""}<tr><th></th>${cols.map(c=>`<th>${fmt(c)}</th>`).join("")}</tr>`+
+  t.v.map((row,i)=>`<tr><th>${fmt(rows[i])}</th>${row.map((v,j)=>v==="?"?`<td class="ask">?</td>`:`<td class="${cls[i][j]}">${v===null?"":fmt(fnum(v))}</td>`).join("")}</tr>`).join("")+"</table>"}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#00a3c4","#e0247a","#f5c400","#141418","#11805a"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${fmt(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map((r,i)=>`<tr${s.head&&i===0?' class="head"':''}>${r.map(c=>`<td>${fmt(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  const pre=(q.ctx?`<div class="ctx">${fmt(q.ctx)}</div>`:"")+tafel(q.t);
+  if(q.type==="gap"){const parts=q.q.split("___").map(fmt);body=pre+`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=pre+`<div class="prompt">${fmt(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${fmt(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=pre+`<div class="prompt">${fmt(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=pre+`<div class="prompt">${fmt(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+fmt(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${fmt(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;const num=s=>/^-?\d*\.?\d+$/.test(s)?parseFloat(s):NaN;return q.a.some(x=>norm(x)===v||(!isNaN(num(v))&&num(norm(x))===num(v)))}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${fmt(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${fmt(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${fmt(solution(q))}</b><small>${fmt(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
